@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wireframe - Quản trị Trường & Năm học (SuperAdmin / Admin)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --sidebar-bg: #0f172a;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --badge-success-bg: #dcfce7;
+      --badge-success-text: #15803d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Demo switcher bar */
+    .demo-bar {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 8px 24px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    .demo-role-btns { display: flex; gap: 8px; }
+    .demo-btn {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .demo-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+
+    .app-layout {
+      display: flex;
+      flex: 1;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar-bg);
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-logo {
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      font-size: 18px;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .sidebar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      line-height: 1.2;
+    }
+    .nav-list {
+      list-style: none;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .nav-item.active a, .nav-item a:hover {
+      background: #1e293b;
+      color: white;
+    }
+    .nav-item.active a {
+      background: var(--primary);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid #1e293b;
+      font-size: 13px;
+    }
+    .user-info {
+      color: white;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .user-role {
+      font-size: 11px;
+      color: #38bdf8;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .page-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0; right: 0;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* Cards & Tables */
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-outline {
+      background: white;
+      border: 1.5px solid var(--border);
+      color: #334155;
+    }
+    .btn-outline:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12.5px;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      border-bottom: 1.5px solid var(--border);
+    }
+    td {
+      padding: 14px 14px;
+      border-bottom: 1px solid var(--border);
+      color: #1e293b;
+    }
+    tr:hover td {
+      background: #fafafa;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-current {
+      background: var(--badge-success-bg);
+      color: var(--badge-success-text);
+    }
+    .badge-past {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    /* Modal Form */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-input, .form-select {
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--primary);
+    }
+    .help-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Demo Bar chuyển đổi Actor -->
+  <div class="demo-bar">
+    <div>[BA Wireframe Demo] Xem giao diện theo vai trò (Actor Context):</div>
+    <div class="demo-role-btns">
+      <button class="demo-btn active" onclick="setRole('SuperAdmin')">SuperAdmin (Toàn quyền hệ thống)</button>
+      <button class="demo-btn" onclick="setRole('Admin')">Admin Trường (Trường THCS Lê Quý Đôn)</button>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">IC3</div>
+        <div class="sidebar-title">Ôn Luyện IC3/MOS<br><small style="font-size:11px;color:#94a3b8;font-weight:normal">Quản trị hệ thống</small></div>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active"><a href="#">🏫 Trường & Năm học</a></li>
+        <li class="nav-item" id="navCatalog"><a href="#">📚 Danh mục Cấp / CT / Chủ đề</a></li>
+        <li class="nav-item" id="navStaff"><a href="#">👥 Quản lý Nhân sự & GV</a></li>
+        <li class="nav-item"><a href="#">📊 Thống kê & Báo cáo</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="user-info" id="currentUser">Trần Văn Super (superadmin)</div>
+        <div class="user-role" id="currentRoleBadge">SUPERADMIN</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="header-bar">
+        <div>
+          <h1 class="page-title" id="pageHeading">Quản lý Trường học & Năm học</h1>
+          <p class="page-subtitle" id="pageSubHeading">Quản lý toàn bộ danh sách các trường trong hệ thống và cấu hình năm học</p>
+        </div>
+        <div id="topActionBtns">
+          <button class="btn btn-primary" id="btnCreateSchool" onclick="openModal('schoolModal')">+ Thêm trường mới</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tabSchoolsBtn" onclick="switchTab('schools')">🏫 Danh sách Trường học</button>
+        <button class="tab-btn" id="tabYearsBtn" onclick="switchTab('years')">📅 Quản lý Năm học</button>
+      </div>
+
+      <!-- Tab 1: Danh sách Trường học (SuperAdmin xem tất cả, Admin chỉ thấy trường mình) -->
+      <div class="card" id="tabSchools">
+        <div class="card-header">
+          <h2 class="card-title">Danh sách các trường liên kết</h2>
+          <div style="display:flex;gap:12px;">
+            <input type="text" placeholder="Tìm theo tên hoặc mã trường..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;width:260px;">
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã trường</th>
+                <th>Tên trường</th>
+                <th>Năm học hiện hành</th>
+                <th>Số học sinh</th>
+                <th>Số giáo viên</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="schoolsTableBody">
+              <tr>
+                <td><strong>THCS_LEQUYDON</strong></td>
+                <td>THCS Lê Quý Đôn - Cầu Giấy</td>
+                <td><span class="badge badge-current">2026 - 2027</span></td>
+                <td>1,240</td>
+                <td>28</td>
+                <td><span class="badge badge-current">Đang hoạt động</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="switchTab('years', 'THCS_LEQUYDON')">Cấu hình năm học</button>
+                </td>
+              </tr>
+              <tr class="school-row-extra">
+                <td><strong>TH_DICHVONGHA</strong></td>
+                <td>Tiểu học Dịch Vọng Hậu</td>
+                <td><span class="badge badge-current">2026 - 2027</span></td>
+                <td>980</td>
+                <td>22</td>
+                <td><span class="badge badge-current">Đang hoạt động</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="switchTab('years', 'TH_DICHVONGHA')">Cấu hình năm học</button>
+                </td>
+              </tr>
+              <tr class="school-row-extra">
+                <td><strong>THCS_NGUYENTATTHANH</strong></td>
+                <td>THCS & THPT Nguyễn Tất Thành</td>
+                <td><span class="badge badge-current">2026 - 2027</span></td>
+                <td>1,450</td>
+                <td>35</td>
+                <td><span class="badge badge-current">Đang hoạt động</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="switchTab('years', 'THCS_NGUYENTATTHANH')">Cấu hình năm học</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Quản lý Năm học theo trường -->
+      <div class="card" id="tabYears" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Cấu hình Năm học: <span id="currentSchoolTitle" style="color:var(--primary)">THCS Lê Quý Đôn - Cầu Giấy</span></h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:2px;">Mỗi trường chỉ có DUY NHẤT một năm học hiện hành được kích hoạt.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('yearModal')">+ Thêm năm học mới</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nhãn năm học</th>
+                <th>Ngày bắt đầu (startDate)</th>
+                <th>Ngày kết thúc (endDate)</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="yearsTableBody">
+              <tr>
+                <td><strong>2026 - 2027</strong></td>
+                <td>05/09/2026</td>
+                <td>31/05/2027</td>
+                <td><span class="badge badge-current">★ Năm học hiện hành</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm" disabled style="opacity:0.6;cursor:not-allowed;">Đang kích hoạt</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>2025 - 2026</strong></td>
+                <td>05/09/2025</td>
+                <td>31/05/2026</td>
+                <td><span class="badge badge-past">Đã kết thúc</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="setAsCurrentYear('2025 - 2026')">Đặt làm hiện hành</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>2027 - 2028 (Dự kiến)</strong></td>
+                <td>05/09/2027</td>
+                <td>31/05/2028</td>
+                <td><span class="badge badge-past">Chưa bắt đầu</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="setAsCurrentYear('2027 - 2028 (Dự kiến)')">Kích hoạt năm này</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Thêm Trường Mới (Chỉ SuperAdmin) -->
+  <div class="modal-backdrop" id="schoolModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Thêm Trường học mới vào hệ thống</h3>
+        <button class="modal-close" onclick="closeModal('schoolModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Tên trường đầy đủ *</label>
+          <input type="text" class="form-input" placeholder="Ví dụ: Trường THCS Lê Quý Đôn" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mã trường (duy nhất toàn hệ thống) *</label>
+          <input type="text" class="form-input" placeholder="Ví dụ: THCS_LEQUYDON" style="text-transform:uppercase" required>
+          <span class="help-text">Mã định danh viết hoa không dấu, ngăn cách bằng dấu gạch dưới, không được trùng lặp.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Địa chỉ / Quận Huyện</label>
+          <input type="text" class="form-input" placeholder="Ví dụ: Quận Cầu Giấy, TP. Hà Nội">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('schoolModal')">Hủy bỏ</button>
+        <button class="btn btn-primary" onclick="alert('Đã gọi createSchool() thành công!'); closeModal('schoolModal');">Lưu trường học</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm Năm Học Mới (Admin Trường hoặc SuperAdmin) -->
+  <div class="modal-backdrop" id="yearModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Tạo Năm học mới</h3>
+        <button class="modal-close" onclick="closeModal('yearModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Tên / Nhãn năm học *</label>
+          <input type="text" class="form-input" placeholder="Ví dụ: 2027 - 2028" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Ngày bắt đầu (startDate) *</label>
+            <input type="date" class="form-input" value="2027-09-05" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ngày kết thúc (endDate) *</label>
+            <input type="date" class="form-input" value="2028-05-31" required>
+          </div>
+        </div>
+        <span class="help-text">Ràng buộc: Ngày kết thúc bắt buộc phải sau ngày bắt đầu.</span>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+          <input type="checkbox" id="checkSetCurrent">
+          <label for="checkSetCurrent" style="font-size:13.5px;color:#334155;cursor:pointer;">Đặt làm Năm học hiện hành ngay sau khi tạo</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('yearModal')">Hủy bỏ</button>
+        <button class="btn btn-primary" onclick="alert('Đã gọi createAcademicYear() thành công!'); closeModal('yearModal');">Tạo năm học</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentRole = 'SuperAdmin';
+
+    function setRole(role) {
+      currentRole = role;
+      document.querySelectorAll('.demo-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const userBadge = document.getElementById('currentRoleBadge');
+      const userInfo = document.getElementById('currentUser');
+      const btnCreateSchool = document.getElementById('btnCreateSchool');
+      const extraSchools = document.querySelectorAll('.school-row-extra');
+
+      if (role === 'SuperAdmin') {
+        userBadge.textContent = 'SUPERADMIN';
+        userInfo.textContent = 'Trần Văn Super (superadmin)';
+        btnCreateSchool.style.display = 'inline-flex';
+        extraSchools.forEach(el => el.style.display = '');
+        document.getElementById('pageSubHeading').textContent = 'Quản lý toàn bộ danh sách các trường trong hệ thống và cấu hình năm học';
+      } else {
+        userBadge.textContent = 'ADMIN TRƯỜNG';
+        userInfo.textContent = 'Lê Thị Admin (admin_lequydon)';
+        btnCreateSchool.style.display = 'none'; // Admin không được tạo trường
+        extraSchools.forEach(el => el.style.display = 'none'); // Admin chỉ thấy trường của mình
+        document.getElementById('pageSubHeading').textContent = 'Quản trị năm học và cấu hình cho THCS Lê Quý Đôn';
+      }
+    }
+
+    function switchTab(tabKey, schoolCode) {
+      const tabSchools = document.getElementById('tabSchools');
+      const tabYears = document.getElementById('tabYears');
+      const tabSchoolsBtn = document.getElementById('tabSchoolsBtn');
+      const tabYearsBtn = document.getElementById('tabYearsBtn');
+
+      if (tabKey === 'schools') {
+        tabSchools.style.display = 'block';
+        tabYears.style.display = 'none';
+        tabSchoolsBtn.classList.add('active');
+        tabYearsBtn.classList.remove('active');
+      } else {
+        tabSchools.style.display = 'none';
+        tabYears.style.display = 'block';
+        tabSchoolsBtn.classList.remove('active');
+        tabYearsBtn.classList.add('active');
+        if (schoolCode) {
+          document.getElementById('currentSchoolTitle').textContent = schoolCode;
+        }
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function setAsCurrentYear(label) {
+      if (confirm(`Bạn có chắc chắn muốn đặt năm học "${label}" làm NĂM HỌC HIỆN HÀNH? Hệ thống sẽ tự động chuyển năm học cũ thành kết thúc.`)) {
+        alert(`Đã cập nhật setCurrentYear("${label}") thành công trong transaction DB!`);
+      }
+    }
+  </script>
+</body>
+</html>

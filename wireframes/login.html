@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wireframe - Đăng nhập hệ thống IC3/MOS</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --error-bg: #fef2f2;
+      --error-text: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    
+    .demo-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 8px 16px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      border-bottom: 1px solid #334155;
+    }
+    .demo-bar span { color: #f1f5f9; font-weight: 600; }
+    .demo-roles { display: flex; gap: 8px; align-items: center; }
+    .role-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .role-btn:hover, .role-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      margin-top: 40px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      font-size: 28px;
+      font-weight: 800;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+    }
+    .brand-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .brand-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+    }
+    .alert-info {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    .form-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .student-hint {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+    .student-hint strong { color: #0f172a; }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .badge-superadmin { background: #fef3c7; color: #b45309; }
+    .badge-admin { background: #e0e7ff; color: #4338ca; }
+    .badge-manager { background: #dcfce7; color: #15803d; }
+    .badge-teacher { background: #fae8ff; color: #86198f; }
+    .badge-student { background: #e0f2fe; color: #0369a1; }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh hỗ trợ Demo xem trước vai trò theo yêu cầu BA -->
+  <div class="demo-bar">
+    <div>[BA Wireframe Demo] Thử nghiệm kịch bản đăng nhập 5 vai trò:</div>
+    <div class="demo-roles">
+      <button class="role-btn active" onclick="switchRole('Student')">Học sinh (Student)</button>
+      <button class="role-btn" onclick="switchRole('Teacher')">Giáo viên (Teacher)</button>
+      <button class="role-btn" onclick="switchRole('Manager')">Quản lý (Manager)</button>
+      <button class="role-btn" onclick="switchRole('Admin')">Admin Trường</button>
+      <button class="role-btn" onclick="switchRole('SuperAdmin')">SuperAdmin</button>
+      <button class="role-btn" style="background:#dc2626; border-color:#dc2626; color:white;" onclick="triggerLocked()">Demo Khóa TK</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="brand">
+      <div class="brand-logo">IC3</div>
+      <h1 class="brand-title">Hệ thống ôn luyện IC3/MOS</h1>
+      <p class="brand-subtitle">Cổng đăng nhập tập trung đa trường học</p>
+    </div>
+
+    <div class="card">
+      <div id="roleBadgeContainer">
+        <span class="role-badge badge-student" id="roleBadge">Học sinh</span>
+      </div>
+
+      <!-- Khu vực hiển thị thông báo lỗi / trạng thái -->
+      <div id="alertBox" class="alert alert-info">
+        <span>💡 Vui lòng nhập thông tin tài khoản được cấp bởi nhà trường.</span>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="username">Tên đăng nhập</label>
+          <div class="input-wrapper">
+            <input type="text" id="username" class="form-input" placeholder="Ví dụ: an.nguyen4a hoặc gv_hoang" value="an.nguyen4a" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Mật khẩu</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" class="form-input" placeholder="Nhập mật khẩu" value="HocSinh@2026" required autocomplete="current-password">
+            <button type="button" class="toggle-pass" onclick="togglePassword()">Hiện</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnSubmit">
+          <span>Đăng nhập</span>
+          <span>→</span>
+        </button>
+
+        <div class="student-hint" id="studentHint">
+          <strong>Lưu ý cho Học sinh:</strong> Mật khẩu ban đầu được in và bàn giao bởi giáo viên bộ môn. Nếu quên mật khẩu, em hãy liên hệ giáo viên phụ trách lớp để được cấp lại.
+        </div>
+      </form>
+
+      <div class="form-footer">
+        © 2026 Bộ câu hỏi ôn luyện IC3/MOS. Phục vụ khối 3-8.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rolePresets = {
+      Student: {
+        roleName: 'Học sinh (Student)',
+        badgeClass: 'badge-student',
+        user: 'an.nguyen4a',
+        pass: 'HocSinh@2026',
+        dest: '/student (Màn hình làm bài & Luyện tập)',
+        hint: 'Học sinh đăng nhập để làm bài thi được giao hoặc tự luyện tập.'
+      },
+      Teacher: {
+        roleName: 'Giáo viên (Teacher)',
+        badgeClass: 'badge-teacher',
+        user: 'gv_huong',
+        pass: 'GiaoVien@2026',
+        dest: '/teacher/classes (Danh sách lớp được phân công & Điểm danh)',
+        hint: 'Giáo viên quản lý lớp phân công, soạn đề và ghi nhận điểm danh.'
+      },
+      Manager: {
+        roleName: 'Quản lý chuyên môn (Manager)',
+        badgeClass: 'badge-manager',
+        user: 'manager_lequydon',
+        pass: 'Manager@2026',
+        dest: '/teacher/classes & /admin/catalog (Quản lý chuyên môn trường)',
+        hint: 'Manager quản lý ngân hàng đề thi trường, học sinh và xem báo cáo tổng.'
+      },
+      Admin: {
+        roleName: 'Quản trị viên Trường (Admin)',
+        badgeClass: 'badge-admin',
+        user: 'admin_lequydon',
+        pass: 'AdminTruong@2026',
+        dest: '/admin/staff (Quản lý nhân sự giáo viên & Năm học của trường)',
+        hint: 'Admin trường tạo tài khoản giáo viên, quản trị năm học và cấu hình.'
+      },
+      SuperAdmin: {
+        roleName: 'Quản trị hệ thống (SuperAdmin)',
+        badgeClass: 'badge-superadmin',
+        user: 'superadmin',
+        pass: 'SuperAdminPass!2026',
+        dest: '/admin/schools (Quản lý toàn bộ danh sách trường & Danh mục gốc)',
+        hint: 'SuperAdmin tạo trường học mới, quản lý danh mục toàn hệ thống.'
+      }
+    };
+
+    function switchRole(roleKey) {
+      document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const preset = rolePresets[roleKey];
+      const badge = document.getElementById('roleBadge');
+      badge.className = 'role-badge ' + preset.badgeClass;
+      badge.textContent = preset.roleName;
+
+      document.getElementById('username').value = preset.user;
+      document.getElementById('password').value = preset.pass;
+
+      const alertBox = document.getElementById('alertBox');
+      alertBox.className = 'alert alert-info';
+      alertBox.innerHTML = `<span>🧭 Sau khi đăng nhập, hệ thống sẽ tự động điều hướng tới: <strong>${preset.dest}</strong></span>`;
+      
+      const hint = document.getElementById('studentHint');
+      hint.innerHTML = `<strong>Phạm vi vai trò:</strong> ${preset.hint}`;
+    }
+
+    function triggerLocked() {
+      const alertBox = document.getElementById('alertBox');
+      alertBox.className = 'alert alert-error';
+      alertBox.innerHTML = `<span>⛔ <strong>Tài khoản đã bị khóa!</strong> Vui lòng liên hệ Quản trị viên nhà trường để được hỗ trợ mở khóa.</span>`;
+    }
+
+    function togglePassword() {
+      const pass = document.getElementById('password');
+      const btn = document.querySelector('.toggle-pass');
+      if (pass.type === 'password') {
+        pass.type = 'text';
+        btn.textContent = 'Ẩn';
+      } else {
+        pass.type = 'password';
+        btn.textContent = 'Hiện';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('username').value;
+      const alertBox = document.getElementById('alertBox');
+      alertBox.className = 'alert alert-info';
+      alertBox.innerHTML = `<span>⏳ Đang xác thực thông tin đăng nhập cho <strong>${user}</strong>... Thành công! Điều hướng theo phân quyền can().</span>`;
+    }
+  </script>
+</body>
+</html>

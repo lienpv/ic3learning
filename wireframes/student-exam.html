@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wireframe - Giao diện Học sinh làm bài thi IC3/MOS</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --error: #dc2626;
+      --focus-ring: rgba(37, 99, 235, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Demo Control Bar */
+    .demo-bar {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 8px 20px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      z-index: 100;
+    }
+    .demo-actions { display: flex; gap: 8px; align-items: center; }
+    .demo-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .demo-btn-offline { background: #dc2626; color: white; }
+    .demo-btn-online { background: #16a34a; color: white; }
+    .demo-btn-saving { background: #d97706; color: white; }
+    .demo-btn-review { background: #4f46e5; color: white; }
+
+    /* Top Bar */
+    .top-bar {
+      background: #ffffff;
+      border-bottom: 2px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .exam-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .exam-badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .exam-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .student-tag {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Save Status Badge */
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+    .status-saved {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .status-saving {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .status-offline {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Server Countdown Timer */
+    .countdown-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .countdown-warning {
+      color: #ef4444;
+      background: #450a0a;
+      animation: pulse 1s infinite;
+    }
+    .timer-icon {
+      font-size: 16px;
+    }
+
+    /* Main Container */
+    .content-area {
+      flex: 1;
+      display: flex;
+      max-width: 1400px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 24px;
+      gap: 24px;
+    }
+
+    /* Center Question Box - Tối ưu cho học sinh tiểu học & THCS (chữ to, rõ ràng) */
+    .question-wrapper {
+      flex: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #e2e8f0;
+      padding-bottom: 16px;
+    }
+    .q-number {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .q-points {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Tiêu đề câu hỏi chữ to (19px - 21px) */
+    .q-prompt {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #0f172a;
+    }
+
+    .q-image-container {
+      text-align: center;
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .q-image-container img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    /* Danh sách đáp án to bản, dễ bấm/chạm */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 20px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+    .option-item:hover {
+      border-color: #93c5fd;
+      background: #f8faff;
+      transform: translateY(-1px);
+    }
+    .option-item.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+    .opt-letter {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .option-item.selected .opt-letter {
+      background: var(--primary);
+      color: white;
+    }
+    .opt-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+
+    /* Thanh nút chuyển câu */
+    .nav-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-nav {
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: white;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+    .btn-nav:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .btn-next {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .btn-next:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Right Sidebar: Question Palette & Nộp bài */
+    .sidebar-panel {
+      flex: 1;
+      min-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .palette-card {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+    .palette-header {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .palette-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 4px; }
+    .dot-done { background: #22c55e; }
+    .dot-undone { background: #f1f5f9; border: 1.5px solid #cbd5e1; }
+    .dot-current { background: var(--primary); }
+
+    .grid-questions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .q-btn {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 15px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .q-btn:hover {
+      border-color: var(--primary);
+    }
+    .q-btn.done {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #86efac;
+    }
+    .q-btn.current {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .btn-submit-exam {
+      width: 100%;
+      padding: 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: white;
+      border: none;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+      transition: all 0.2s;
+    }
+    .btn-submit-exam:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
+    }
+
+    /* Modal Nộp bài */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-submit {
+      background: white;
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+    }
+    .modal-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .modal-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .unanswered-alert {
+      background: #fef3c7;
+      border: 1.5px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-confirm-submit {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #16a34a;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Explanation Box (Chế độ xem lại bài thi - Attempt Review) */
+    .review-explanation {
+      display: none;
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-top: 10px;
+    }
+    .exp-title {
+      font-weight: 800;
+      color: #166534;
+      font-size: 15px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .exp-text {
+      font-size: 15px;
+      color: #14532d;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Demo Control Bar (Dành cho BA trình chiếu nghiệm thu) -->
+  <div class="demo-bar">
+    <div>[BA Wireframe Demo] Giả lập kịch bản mạng & chấm điểm:</div>
+    <div class="demo-actions">
+      <button class="demo-btn demo-btn-saving" onclick="setSaveStatus('SAVING')">Giả lập: Đang lưu (Saving)</button>
+      <button class="demo-btn demo-btn-online" onclick="setSaveStatus('SAVED')">Giả lập: Đã lưu (Saved)</button>
+      <button class="demo-btn demo-btn-offline" onclick="setSaveStatus('OFFLINE')">Giả lập: Mất kết nối (Offline Queue)</button>
+      <button class="demo-btn demo-btn-review" onclick="toggleReviewMode()">Bật/Tắt: Xem lại giải thích</button>
+    </div>
+  </div>
+
+  <!-- Header cố định thanh trạng thái -->
+  <header class="top-bar">
+    <div class="exam-meta">
+      <span class="exam-badge">IC3 GS6 Spark</span>
+      <div>
+        <h1 class="exam-title">Bài thi: Máy tính & Thiết bị thông minh (Test 01)</h1>
+        <div class="student-tag">Học sinh: <strong>Nguyễn Văn An</strong> — Lớp: <strong>4A1</strong></div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <!-- Badge trạng thái lưu đáp án thời gian thực -->
+      <div id="saveBadge" class="save-badge status-saved">
+        <span id="saveIcon">✅</span>
+        <span id="saveText">Đã lưu</span>
+      </div>
+
+      <!-- Đồng hồ đếm ngược đồng bộ hạn giờ Server (deadlineAt) -->
+      <div class="countdown-box" id="timerBox">
+        <span class="timer-icon">⏱️</span>
+        <span id="timerText">24:45</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Khu vực nội dung câu hỏi & danh sách -->
+  <div class="content-area">
+    <!-- Vùng câu hỏi chính -->
+    <main class="question-wrapper">
+      <div class="question-card">
+        <div class="q-header">
+          <span class="q-number" id="currentQuestionLabel">Câu 3 / 20</span>
+          <span class="q-points">Điểm: 1.0</span>
+        </div>
+
+        <!-- Tiêu đề câu hỏi chữ to, dễ đọc cho học sinh lớp 3-8 -->
+        <div class="q-prompt" id="questionPrompt">
+          Thiết bị nào sau đây là thiết bị <u>nhập dữ liệu</u> (Input Device) giúp em đưa con trỏ hoặc mệnh lệnh vào máy tính?
+        </div>
+
+        <!-- Ảnh minh họa câu hỏi (nếu có) -->
+        <div class="q-image-container" id="questionImageContainer">
+          <svg width="220" height="120" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="20" width="160" height="70" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+            <path d="M110 20 V55" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="110" cy="55" r="4" fill="#3b82f6"/>
+            <text x="110" y="80" text-anchor="middle" font-size="12" fill="#475569" font-weight="bold">Chuột máy tính (Mouse)</text>
+          </svg>
+        </div>
+
+        <!-- Danh sách đáp án to bản -->
+        <div class="options-list" id="optionsContainer">
+          <div class="option-item selected" onclick="selectOption(this, 1, 3)">
+            <div class="opt-letter">A</div>
+            <div class="opt-text">Chuột máy tính (Mouse)</div>
+          </div>
+          <div class="option-item" onclick="selectOption(this, 2, 3)">
+            <div class="opt-letter">B</div>
+            <div class="opt-text">Màn hình máy tính (Monitor)</div>
+          </div>
+          <div class="option-item" onclick="selectOption(this, 3, 3)">
+            <div class="opt-letter">C</div>
+            <div class="opt-text">Máy in văn phòng (Printer)</div>
+          </div>
+          <div class="option-item" onclick="selectOption(this, 4, 3)">
+            <div class="opt-letter">D</div>
+            <div class="opt-text">Loa phát âm thanh (Speaker)</div>
+          </div>
+        </div>
+
+        <!-- Hộp Lời giải thích (Hiển thị khi ở chế độ Review Mode sau nộp bài) -->
+        <div class="review-explanation" id="reviewBox">
+          <div class="exp-title">
+            <span>💡 Lời giải thích từ giáo viên:</span>
+          </div>
+          <div class="exp-text">
+            <strong>Đáp án chính xác là A (Chuột máy tính).</strong><br>
+            - Chuột máy tính và bàn phím là các thiết bị <em>nhập dữ liệu</em> (Input) cho phép người dùng truyền tín hiệu điều khiển vào máy tính.<br>
+            - Màn hình, máy in và loa là các thiết bị <em>xuất dữ liệu</em> (Output) để hiển thị hình ảnh, văn bản và phát âm thanh.
+          </div>
+        </div>
+      </div>
+
+      <!-- Nút điều hướng câu hỏi -->
+      <div class="nav-actions">
+        <button class="btn-nav" onclick="changeQuestion(-1)">← Câu trước</button>
+        <button class="btn-nav btn-next" onclick="changeQuestion(1)">Câu tiếp theo →</button>
+      </div>
+    </main>
+
+    <!-- Sidebar danh sách câu hỏi & Nộp bài -->
+    <aside class="sidebar-panel">
+      <div class="palette-card">
+        <h2 class="palette-header">Danh sách câu hỏi</h2>
+        <div class="palette-sub">Em đã hoàn thành <strong id="doneCountText" style="color:var(--primary)">17 / 20</strong> câu</div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="dot dot-done"></span> Đã làm</div>
+          <div class="legend-item"><span class="dot dot-undone"></span> Chưa làm</div>
+          <div class="legend-item"><span class="dot dot-current"></span> Đang làm</div>
+        </div>
+
+        <div class="grid-questions" id="paletteGrid">
+          <!-- 20 câu hỏi mô phỏng -->
+          <div class="q-btn done" onclick="gotoQuestion(1)">1</div>
+          <div class="q-btn done" onclick="gotoQuestion(2)">2</div>
+          <div class="q-btn current" onclick="gotoQuestion(3)">3</div>
+          <div class="q-btn" onclick="gotoQuestion(4)">4</div>
+          <div class="q-btn done" onclick="gotoQuestion(5)">5</div>
+          <div class="q-btn done" onclick="gotoQuestion(6)">6</div>
+          <div class="q-btn done" onclick="gotoQuestion(7)">7</div>
+          <div class="q-btn" onclick="gotoQuestion(8)">8</div>
+          <div class="q-btn done" onclick="gotoQuestion(9)">9</div>
+          <div class="q-btn done" onclick="gotoQuestion(10)">10</div>
+          <div class="q-btn done" onclick="gotoQuestion(11)">11</div>
+          <div class="q-btn done" onclick="gotoQuestion(12)">12</div>
+          <div class="q-btn done" onclick="gotoQuestion(13)">13</div>
+          <div class="q-btn done" onclick="gotoQuestion(14)">14</div>
+          <div class="q-btn done" onclick="gotoQuestion(15)">15</div>
+          <div class="q-btn" onclick="gotoQuestion(16)">16</div>
+          <div class="q-btn done" onclick="gotoQuestion(17)">17</div>
+          <div class="q-btn done" onclick="gotoQuestion(18)">18</div>
+          <div class="q-btn done" onclick="gotoQuestion(19)">19</div>
+          <div class="q-btn done" onclick="gotoQuestion(20)">20</div>
+        </div>
+      </div>
+
+      <!-- Nút Nộp Bài -->
+      <button class="btn-submit-exam" onclick="openSubmitModal()">
+        <span>NỘP BÀI THI</span>
+        <span>✓</span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- Modal xác nhận nộp bài kèm thống kê câu chưa làm -->
+  <div class="modal-backdrop" id="submitModal">
+    <div class="modal-submit">
+      <div class="modal-icon">📝</div>
+      <h3 class="modal-title">Xác nhận nộp bài</h3>
+      <p class="modal-desc">Thời gian làm bài vẫn còn <strong style="color:#2563eb;">24 phút 45 giây</strong>. Em hãy kiểm tra kỹ trước khi gửi bài nhé!</p>
+
+      <div class="unanswered-alert">
+        ⚠️ <strong>Em vẫn còn 3 câu chưa hoàn thành:</strong><br>
+        • Câu 4, Câu 8, Câu 16.
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeSubmitModal()">Quay lại làm tiếp</button>
+        <button class="btn-confirm-submit" onclick="executeSubmit()">Nộp bài ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let saveState = 'SAVED'; // 'SAVING' | 'SAVED' | 'OFFLINE'
+    let isReviewMode = false;
+
+    // Giả lập đồng hồ đếm ngược server
+    let remainingSeconds = 24 * 60 + 45;
+    setInterval(() => {
+      if (remainingSeconds > 0) {
+        remainingSeconds--;
+        const mins = Math.floor(remainingSeconds / 60);
+        const secs = remainingSeconds % 60;
+        document.getElementById('timerText').textContent = 
+          `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        
+        // Cảnh báo đỏ khi dưới 5 phút
+        if (remainingSeconds < 300) {
+          document.getElementById('timerBox').classList.add('countdown-warning');
+        }
+      } else {
+        // Tự động nộp khi hết giờ
+        alert('Hết giờ làm bài! Hệ thống tự động nộp bài (TIMEOUT submit).');
+      }
+    }, 1000);
+
+    function setSaveStatus(status) {
+      saveState = status;
+      const badge = document.getElementById('saveBadge');
+      const icon = document.getElementById('saveIcon');
+      const text = document.getElementById('saveText');
+
+      if (status === 'SAVING') {
+        badge.className = 'save-badge status-saving';
+        icon.textContent = '⏳';
+        text.textContent = 'Đang lưu...';
+      } else if (status === 'SAVED') {
+        badge.className = 'save-badge status-saved';
+        icon.textContent = '✅';
+        text.textContent = 'Đã lưu';
+      } else if (status === 'OFFLINE') {
+        badge.className = 'save-badge status-offline';
+        icon.textContent = '⚠️';
+        text.textContent = 'Mất kết nối - Đang chờ thử lại...';
+      }
+    }
+
+    function selectOption(element, optIndex, qNum) {
+      document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+
+      // Tự động kích hoạt cơ chế lưu
+      if (saveState !== 'OFFLINE') {
+        setSaveStatus('SAVING');
+        setTimeout(() => {
+          setSaveStatus('SAVED');
+        }, 600);
+      }
+    }
+
+    function toggleReviewMode() {
+      isReviewMode = !isReviewMode;
+      const reviewBox = document.getElementById('reviewBox');
+      if (isReviewMode) {
+        reviewBox.style.display = 'block';
+        alert('Chế độ XEM LẠI BÀI THI (Attempt Review): Đã hiển thị Lời giải thích sư phạm!');
+      } else {
+        reviewBox.style.display = 'none';
+      }
+    }
+
+    function openSubmitModal() {
+      document.getElementById('submitModal').style.display = 'flex';
+    }
+    function closeSubmitModal() {
+      document.getElementById('submitModal').style.display = 'none';
+    }
+    function executeSubmit() {
+      closeSubmitModal();
+      alert('Đã gửi submitAttempt() lên máy chủ! Điểm số: 17/20 (85%) - Chúc mừng em đã ĐẠT!');
+      toggleReviewMode();
+    }
+
+    function changeQuestion(delta) {
+      alert(`Chuyển đến câu ${delta > 0 ? 'tiếp theo' : 'trước đó'}`);
+    }
+    function gotoQuestion(num) {
+      document.getElementById('currentQuestionLabel').textContent = `Câu ${num} / 20`;
+      document.querySelectorAll('.q-btn').forEach((b, idx) => {
+        if (idx + 1 === num) {
+          b.className = 'q-btn current';
+        } else if (idx + 1 === 4 || idx + 1 === 8 || idx + 1 === 16) {
+          b.className = 'q-btn';
+        } else {
+          b.className = 'q-btn done';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

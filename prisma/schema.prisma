@@ -1,0 +1,239 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  SuperAdmin
+  Admin
+  Manager
+  Teacher
+  Student
+}
+
+enum ExamKind {
+  EXAM
+  TEST
+  PRACTICE
+}
+
+model School {
+  id                 String              @id @default(cuid())
+  name               String
+  code               String              @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  academicYears      AcademicYear[]
+  users              User[]
+  classes            Class[]
+  topics             Topic[]
+  questions          Question[]
+  exams              Exam[]
+  schoolExamSettings SchoolExamSetting[]
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  label     String
+  startDate String
+  endDate   String
+  isCurrent Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  classes   Class[]
+
+  @@index([schoolId])
+}
+
+model User {
+  id               String         @id @default(cuid())
+  schoolId         String?
+  school           School?        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  role             Role
+  username         String         @unique
+  passwordHash     String
+  fullName         String
+  studentCode      String?
+  active           Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  teachingClasses  ClassTeacher[]
+  enrollments      Enrollment[]
+  createdQuestions Question[]     @relation("UserQuestions")
+  createdExams     Exam[]         @relation("UserExams")
+
+  @@unique([schoolId, studentCode])
+  @@index([schoolId])
+}
+
+model Class {
+  id             String         @id @default(cuid())
+  schoolId       String
+  school         School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear   @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  name           String
+  grade          Int
+  freePractice   Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  teachers       ClassTeacher[]
+  enrollments    Enrollment[]
+
+  @@unique([schoolId, academicYearId, name])
+  @@index([schoolId])
+  @@index([academicYearId])
+}
+
+model ClassTeacher {
+  classId    String
+  class      Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacherId  String
+  teacher    User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@id([classId, teacherId])
+  @@index([teacherId])
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  startDate String
+  endDate   String?
+  endReason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([classId])
+}
+
+model Level {
+  id        String    @id @default(cuid())
+  name      String
+  gradeMin  Int
+  gradeMax  Int
+  position  Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  programs  Program[]
+}
+
+model Program {
+  id        String   @id @default(cuid())
+  levelId   String
+  level     Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  name      String
+  grades    Int[]
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  topics    Topic[]
+
+  @@index([levelId])
+}
+
+model Topic {
+  id        String     @id @default(cuid())
+  programId String
+  program   Program    @relation(fields: [programId], references: [id], onDelete: Cascade)
+  schoolId  String?
+  school    School?    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  name      String
+  position  Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  questions Question[]
+  exams     Exam[]
+
+  @@index([programId])
+  @@index([schoolId])
+}
+
+model Question {
+  id           String     @id @default(cuid())
+  schoolId     String?
+  school       School?    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  topicId      String
+  topic        Topic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  forkedFromId String?
+  forkedFrom   Question?  @relation("QuestionForks", fields: [forkedFromId], references: [id], onDelete: SetNull)
+  forks        Question[] @relation("QuestionForks")
+  createdById  String
+  createdBy    User       @relation("UserQuestions", fields: [createdById], references: [id], onDelete: Cascade)
+  content      Json
+  difficulty   String?
+  explanation  String?
+  contentHash  String
+  deletedAt    DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([topicId])
+  @@index([schoolId])
+  @@index([createdById])
+  @@index([contentHash])
+}
+
+model Exam {
+  id                 String              @id @default(cuid())
+  schoolId           String?
+  school             School?             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  topicId            String
+  topic              Topic               @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  kind               ExamKind
+  title              String
+  createdById        String
+  createdBy          User                @relation("UserExams", fields: [createdById], references: [id], onDelete: Cascade)
+  supersedesId       String?
+  supersedes         Exam?               @relation("ExamVersions", fields: [supersedesId], references: [id], onDelete: SetNull)
+  supersededBy       Exam[]              @relation("ExamVersions")
+  forkedFromId       String?
+  forkedFrom         Exam?               @relation("ExamForks", fields: [forkedFromId], references: [id], onDelete: SetNull)
+  forks              Exam[]              @relation("ExamForks")
+  archivedAt         DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  schoolExamSettings SchoolExamSetting[]
+  examQuestions      ExamQuestion[]
+
+  @@index([topicId])
+  @@index([schoolId])
+  @@index([createdById])
+}
+
+model SchoolExamSetting {
+  schoolId        String
+  school          School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  examId          String
+  exam            Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  practiceEnabled Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@id([schoolId, examId])
+  @@index([examId])
+}
+
+model ExamQuestion {
+  id        String   @id @default(cuid())
+  examId    String
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  position  Int
+  snapshot  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([examId, position])
+  @@index([examId])
+}
